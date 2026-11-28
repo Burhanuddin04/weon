@@ -1,0 +1,444 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>WhatsApp Order Desk</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600&family=Caveat:wght@500;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: phone demo on the left, manufacturer panel on the right; stacks on narrow screens */
+:root{
+  --bg:#f2f5f2; --surface:#ffffff; --surface-2:#edf2ee; --fg:#16201a; --muted:#5b6a61; --line:#d9e1db;
+  --accent:#0d7656; --accent-ink:#ffffff; --accent-soft:#dcefe6;
+  --wa-chat:#ece5dd; --wa-out:#d9fdd3; --wa-in:#ffffff; --wa-head:#0f5e47; --wa-btn:#0a7cbd;
+  --good:#11703a; --good-bg:#e1f3e7; --warn:#9a5b00; --warn-bg:#fff1d6; --bad:#b42318; --bad-bg:#fde7e4;
+  --paper:#fbfaf2; --ink:#233089; --rule:#b9c8e6;
+  --f-display:"Sora", "Inter", system-ui, sans-serif;
+  --f-body:"Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-hand:"Caveat", "Comic Sans MS", cursive;
+  --f-mono:"JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0e1411; --surface:#161f1a; --surface-2:#1c2722; --fg:#e6eee9; --muted:#9aaaa1; --line:#2a3731;
+  --accent:#43c294; --accent-ink:#04140d; --accent-soft:#183a2d;
+  --wa-chat:#0b141a; --wa-out:#005c4b; --wa-in:#1f2c34; --wa-head:#1f2c34; --wa-btn:#53bdeb;
+  --good:#71d79c; --good-bg:#14301f; --warn:#f1b552; --warn-bg:#3a2b12; --bad:#f28b82; --bad-bg:#3b1714;
+  color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0e1411; --surface:#161f1a; --surface-2:#1c2722; --fg:#e6eee9; --muted:#9aaaa1; --line:#2a3731;
+  --accent:#43c294; --accent-ink:#04140d; --accent-soft:#183a2d;
+  --wa-chat:#0b141a; --wa-out:#005c4b; --wa-in:#1f2c34; --wa-head:#1f2c34; --wa-btn:#53bdeb;
+  --good:#71d79c; --good-bg:#14301f; --warn:#f1b552; --warn-bg:#3a2b12; --bad:#f28b82; --bad-bg:#3b1714;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:14px;line-height:1.5}
+.wrap{max-width:1280px;margin:0 auto;padding-block:28px 40px;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
+header.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;margin-bottom:22px}
+.eyebrow{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+h1{font-family:var(--f-display);font-size:clamp(22px,3vw,30px);line-height:1.2;margin:4px 0 6px;text-wrap:balance}
+.lede{color:var(--muted);max-width:62ch;margin:0}
+.legend{display:flex;gap:8px;flex-wrap:wrap}
+.legend span{font-size:12px;padding:4px 10px;border:1px solid var(--line);border-radius:99px;color:var(--muted);background:var(--surface)}
+.grid{display:grid;grid-template-columns:380px minmax(0,1fr);gap:24px;align-items:start}
+@media (max-width:1000px){.grid{grid-template-columns:minmax(0,1fr)}}
+
+/* ---------- left: narration + phone ---------- */
+.left{display:flex;flex-direction:column;gap:14px;align-items:center;min-width:0}
+.narr{width:100%;max-width:380px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.narr .stepno{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);font-weight:600}
+.narr p{margin:0;min-height:3em}
+.ctrls{display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;cursor:pointer}
+.btn{border:1px solid var(--line);background:var(--surface);color:var(--fg);padding:8px 14px;border-radius:9px;font-weight:600;font-size:13px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn:focus-visible,.tab:focus-visible,.qbtn:focus-visible,.chip-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.dots{display:flex;gap:5px}
+.dots i{width:22px;height:4px;border-radius:2px;background:var(--line)}
+.dots i.on{background:var(--accent)}
+
+.phone{width:100%;max-width:360px;height:720px;border-radius:38px;border:10px solid #1b1f1d;background:#1b1f1d;box-shadow:0 18px 40px -18px rgba(0,0,0,.45);overflow:hidden;display:flex;flex-direction:column}
+.wa-head{background:var(--wa-head);color:#fff;display:flex;align-items:center;gap:10px;padding:12px 12px 10px}
+.wa-av{width:36px;height:36px;border-radius:50%;background:#ffffff26;display:grid;place-items:center;font-family:var(--f-display);font-weight:700;font-size:13px}
+.wa-name{font-weight:600;font-size:14.5px;line-height:1.2;display:flex;align-items:center;gap:5px}
+.wa-name svg{flex:none}
+.wa-sub{font-size:11.5px;opacity:.8}
+.chat{flex:1;overflow-y:auto;background:var(--wa-chat);padding:12px 10px 16px;display:flex;flex-direction:column;gap:6px;scroll-behavior:smooth}
+.daychip{align-self:center;font-size:11px;background:var(--wa-in);color:var(--muted);padding:3px 10px;border-radius:7px;margin-bottom:4px}
+.msg{max-width:86%;padding:7px 9px 5px;border-radius:9px;font-size:13.5px;line-height:1.42;position:relative;box-shadow:0 1px .5px rgba(0,0,0,.12);animation:pop .22s ease-out}
+.msg.in{align-self:flex-start;background:var(--wa-in);border-top-left-radius:2px}
+.msg.out{align-self:flex-end;background:var(--wa-out);border-top-right-radius:2px}
+.msg .t{display:block;text-align:right;font-size:10.5px;color:var(--muted);margin-top:2px}
+.msg b{font-weight:600}
+.msg .mono,.mono{font-family:var(--f-mono);font-size:12.5px}
+.msg .sep{border-top:1px solid var(--line);margin:6px 0}
+.msg ul{margin:4px 0 0;padding-left:16px}
+.qwrap{align-self:flex-start;max-width:86%;display:flex;flex-direction:column;gap:3px;margin-top:-2px}
+.qbtn{background:var(--wa-in);color:var(--wa-btn);border:0;border-radius:8px;padding:8px;font-size:13.5px;font-weight:500;box-shadow:0 1px .5px rgba(0,0,0,.12);text-align:center}
+.qbtn.live{outline:2px solid var(--wa-btn);outline-offset:-2px}
+.typing{align-self:flex-start;background:var(--wa-in);border-radius:9px;padding:10px 12px;display:flex;gap:4px}
+.typing i{width:6px;height:6px;border-radius:50%;background:var(--muted);animation:blink 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes blink{0%,80%,100%{opacity:.3}40%{opacity:1}}
+@keyframes pop{from{transform:translateY(4px);opacity:.4}to{transform:none;opacity:1}}
+.stat{display:flex;align-items:center;gap:6px;margin:2px 0}
+.dot{width:8px;height:8px;border-radius:50%;flex:none}
+.dot.g{background:var(--good)}.dot.w{background:var(--warn)}.dot.b{background:var(--bad)}
+.match{display:inline-block;background:var(--good-bg);color:var(--good);font-weight:600;font-size:12px;padding:2px 8px;border-radius:6px;margin-top:4px}
+.doc{display:flex;gap:10px;align-items:center;background:var(--surface-2);border-radius:7px;padding:8px}
+.doc .ic{width:32px;height:38px;border-radius:4px;background:var(--bad);color:#fff;font-size:9px;font-weight:700;display:grid;place-items:end center;padding-bottom:4px}
+
+/* handwritten list photo */
+.photo{padding:3px;background:var(--wa-out);border-radius:9px;align-self:flex-end;max-width:86%;box-shadow:0 1px .5px rgba(0,0,0,.12);animation:pop .22s ease-out}
+.paper{background:var(--paper);color:var(--ink);font-family:var(--f-hand);font-size:17px;line-height:22px;padding:8px 10px 10px;border-radius:6px;transform:rotate(-1.2deg);
+  background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 21px,var(--rule) 21px,var(--rule) 22px);background-position:0 30px}
+.p-head{display:flex;justify-content:space-between;font-weight:700;font-size:17px;margin-bottom:2px}
+.p-head u{text-decoration-thickness:1px}
+.p-cols{display:grid;grid-template-columns:repeat(3,auto);gap:0 14px}
+.p-total{border:1.5px solid var(--ink);padding:0 6px;margin-top:6px;display:inline-block;font-weight:700}
+.photo .cap{font-size:13.5px;padding:4px 6px 2px;color:var(--fg)}
+.photo .t{display:block;text-align:right;font-size:10.5px;color:var(--muted);padding:0 6px 2px}
+
+/* ---------- right: panel ---------- */
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden;min-width:0;display:flex;flex-direction:column}
+.p-top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:32px;height:32px;border-radius:8px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-family:var(--f-display);font-weight:700}
+.brand b{font-family:var(--f-display);font-size:15px;display:block;line-height:1.2}
+.brand small{color:var(--muted);font-size:12px}
+.tabs{display:flex;gap:4px;padding:8px 12px;border-bottom:1px solid var(--line);overflow-x:auto;background:var(--surface-2)}
+.tab{border:0;background:transparent;color:var(--muted);padding:7px 12px;border-radius:8px;font-weight:600;font-size:13px;white-space:nowrap;display:flex;gap:6px;align-items:center}
+.tab[aria-selected="true"]{background:var(--surface);color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.badge{background:var(--bad);color:#fff;font-size:10.5px;border-radius:99px;padding:0 6px;line-height:17px}
+.view{padding:18px;display:flex;flex-direction:column;gap:18px;min-width:0}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media (max-width:640px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.kpi .l{font-size:12px;color:var(--muted)}
+.kpi .v{font-family:var(--f-display);font-size:26px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.3}
+.kpi.warn .v{color:var(--warn)}.kpi.bad .v{color:var(--bad)}
+.two{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px}
+@media (max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+h3{font-family:var(--f-display);font-size:14.5px;margin:0 0 8px;font-weight:600}
+.att{display:flex;flex-direction:column;gap:8px}
+.att-row{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:9px 12px;border-left-width:4px}
+.att-row.bad{border-left-color:var(--bad)}.att-row.warn{border-left-color:var(--warn)}.att-row.info{border-left-color:var(--accent)}
+.att-row div{flex:1;min-width:0}
+.att-row small{display:block;color:var(--muted)}
+.chip-btn{border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:7px;padding:5px 10px;font-size:12px;font-weight:600;white-space:nowrap}
+.chip-btn.go{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.bars{display:flex;flex-direction:column;gap:8px}
+.bar{display:grid;grid-template-columns:62px minmax(0,1fr) 44px;gap:8px;align-items:center;font-size:12.5px}
+.bar .tr{height:10px;background:var(--surface-2);border-radius:5px;overflow:hidden}
+.bar .fl{height:100%;background:var(--accent);border-radius:5px}
+.bar .n{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;min-width:620px;font-size:13px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600;background:var(--surface-2)}
+tr:last-child td{border-bottom:0}
+td.num{font-variant-numeric:tabular-nums}
+td small{display:block;color:var(--muted);font-size:12px}
+tr.flash td{animation:flash 2.2s ease-out}
+@keyframes flash{0%{background:var(--accent-soft)}100%{background:transparent}}
+.pill{display:inline-block;font-size:11.5px;font-weight:600;padding:2px 9px;border-radius:99px;white-space:nowrap}
+.pill.g{background:var(--good-bg);color:var(--good)}.pill.w{background:var(--warn-bg);color:var(--warn)}.pill.b{background:var(--bad-bg);color:var(--bad)}.pill.n{background:var(--surface-2);color:var(--muted)}.pill.a{background:var(--accent-soft);color:var(--accent)}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.toolbar input{font:inherit;padding:8px 12px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--fg);min-width:0;flex:1;max-width:280px}
+.meter{display:flex;align-items:center;gap:8px}
+.meter .tr{width:80px;height:6px;border-radius:3px;background:var(--surface-2);overflow:hidden}
+.meter .fl{height:100%}
+.note{font-size:12.5px;color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom, 0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:13px;font-weight:500;box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:30;max-width:calc(100% - 32px)}
+.overlay{position:fixed;inset:0;background:rgba(10,15,12,.55);display:grid;place-items:center;z-index:20;padding:16px}
+.modal{background:var(--surface);border-radius:14px;width:min(520px,100%);max-height:80vh;display:flex;flex-direction:column;overflow:hidden}
+.modal header{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line)}
+.modal .body{overflow:auto;padding:0}
+.modal table{min-width:0}
+footer.foot{margin-top:22px;color:var(--muted);font-size:12.5px;display:flex;flex-wrap:wrap;gap:6px 20px;justify-content:space-between}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;scroll-behavior:auto!important}}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="eyebrow">Concept demo · Grow Bharat Technologies</div>
+      <h1>WhatsApp ordering for distributors, with one panel for the factory</h1>
+      <p class="lede">Distributors order the way they already do: a photo of a handwritten list. The bot reads it, checks live stock and their own rates, and sends it to your team for approval.</p>
+    </div>
+    <div class="legend"><span>Sample data</span><span>Louvers in boxes · ASA sheets 8×4 ft</span></div>
+  </header>
+
+  <div class="grid">
+    <section class="left" aria-label="Distributor WhatsApp chat">
+      <div class="narr">
+        <div class="stepno" id="stepno">Ready</div>
+        <p id="caption">This is how a distributor orders on WhatsApp. Press Next step to play it, one moment at a time.</p>
+        <div class="dots" id="dots"></div>
+        <div class="ctrls">
+          <button class="btn primary" id="nextBtn">Next step</button>
+          <button class="btn" id="playBtn">Play all</button>
+          <button class="btn" id="resetBtn">Restart</button>
+        </div>
+      </div>
+      <div class="phone">
+        <div class="wa-head">
+          <div class="wa-av">YC</div>
+          <div>
+            <div class="wa-name">Your Company · Orders
+              <svg width="15" height="15" viewBox="0 0 24 24" aria-label="Verified business"><circle cx="12" cy="12" r="11" fill="#25d366"/><path d="M7 12.5l3.2 3.2L17 9" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="wa-sub">Business account · replies instantly</div>
+          </div>
+        </div>
+        <div class="chat" id="chat"><div class="daychip">Today</div></div>
+      </div>
+    </section>
+
+    <section class="panel" aria-label="Manufacturer panel">
+      <div class="p-top">
+        <div class="brand"><div class="logo">YC</div><div><b>Your Company</b><small>Distributor &amp; order panel</small></div></div>
+        <span class="pill a">Logged in: Admin</span>
+      </div>
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" data-tab="dash" aria-selected="true">Dashboard</button>
+        <button class="tab" role="tab" data-tab="orders" aria-selected="false">Orders <span class="badge" id="ordBadge">3</span></button>
+        <button class="tab" role="tab" data-tab="dist" aria-selected="false">Distributors</button>
+        <button class="tab" role="tab" data-tab="stock" aria-selected="false">Stock</button>
+        <button class="tab" role="tab" data-tab="bc" aria-selected="false">Broadcast</button>
+      </div>
+      <div class="view" id="view"></div>
+    </section>
+  </div>
+
+  <footer class="foot">
+    <span>Screens are indicative and use sample data. Final design and flows are agreed during the project.</span>
+    <span>Prepared by Grow Bharat Technologies · growbharat.tech</span>
+  </footer>
+</div>
+
+<div class="overlay" id="overlay" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <header><h3 id="mTitle" style="margin:0">Cart read from photo</h3><button class="chip-btn" id="mClose">Close</button></header>
+    <div class="body" id="mBody"></div>
+  </div>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+// ---------- data: list exactly as written on the distributor's photo ----------
+const LIST = [[1001,1],[1009,2],[1014,1],[1017,2],[1025,1],[1033,1],[1034,2],[1047,1],[1057,3],[1060,2],[1066,1],[1068,2],[1085,1],[1088,1],[1089,1],[1091,1],[1094,3],
+ [2004,1],[2006,1],[2015,1],[2021,1],[2025,1],[2210,1],[4101,1],[4109,1],[4115,4],[4120,1],[4121,1],[4123,2],[4133,1],[4135,1],[4137,1],[4138,1],
+ [4139,3],[4140,2],[4146,2],[4147,1],[605,2],[612,1],[613,1],[627,1]];
+const SPECIAL = {4115:{avail:2},1094:{avail:2},2210:{nf:true,sug:2201}};
+const RATE = 1850;
+const lines = LIST.map(([d,q])=>{const s=SPECIAL[d]; if(!s) return {d,q,c:q,st:'ok'}; if(s.nf) return {d,q,c:0,st:'nf',sug:s.sug}; return {d,q,c:Math.min(q,s.avail),st:'lim'};});
+const asked = lines.reduce((a,l)=>a+l.q,0), conf = lines.reduce((a,l)=>a+l.c,0);
+const inr = n => '₹' + n.toLocaleString('en-IN');
+
+// ---------- panel state ----------
+const S = {
+  tab:'dash', newOrder:false, newStatus:'Pending', flash:null,
+  orders:[
+    {id:'ORD-2611-040',dist:'Sai Distributors, Pune',items:'14 items · 26 boxes',val:48100,st:'Pending',time:'10:02'},
+    {id:'ORD-2611-042',dist:'Patel Hardware, Jamnagar',items:'8 items · 22 boxes',val:40700,st:'Held',time:'10:15',note:'Dues ₹3.42L, limit ₹3.00L'},
+    {id:'ORD-2611-041',dist:'Mehta Roofing, Rajkot',items:'6 designs · 30 sheets',val:37200,st:'Approved',time:'09:42'},
+    {id:'ORD-2611-039',dist:'Ambika Traders, Surat',items:'21 items · 44 boxes',val:81400,st:'Dispatched',time:'09:10'},
+  ],
+  dists:[
+    {n:'Shree Traders',c:'Rajkot',tier:'A',lim:500000,due:180000,on:true,last:'Today'},
+    {n:'Patel Hardware',c:'Jamnagar',tier:'B',lim:300000,due:342000,on:true,last:'Today'},
+    {n:'Mehta Roofing',c:'Rajkot',tier:'A',lim:400000,due:90000,on:true,last:'Today'},
+    {n:'Ambika Traders',c:'Surat',tier:'B',lim:300000,due:110000,on:true,last:'2 days ago'},
+    {n:'Sai Distributors',c:'Pune',tier:'B',lim:250000,due:40000,on:true,last:'Today'},
+    {n:'Kutch Build Mart',c:'Bhuj',tier:'C',lim:150000,due:20000,on:false,last:'47 days ago'},
+  ],
+  stock:[
+    {d:'1001',p:'Louver · WD series',u:'box',q:120,max:150},
+    {d:'1057',p:'Louver · WD series',u:'box',q:86,max:150},
+    {d:'1094',p:'Louver · WD series',u:'box',q:2,max:150},
+    {d:'4115',p:'Louver · 41 series',u:'box',q:2,max:150},
+    {d:'4139',p:'Louver · 41 series',u:'box',q:64,max:150},
+    {d:'605',p:'Louver · 600 series',u:'box',q:18,max:150},
+    {d:'5017/79',p:'ASA sheet 8×4 ft · Terracotta',u:'sheet',q:640,max:800},
+    {d:'5017/12',p:'ASA sheet 8×4 ft · Off-white',u:'sheet',q:15,max:800},
+    {d:'5021/79',p:'ASA sheet 8×4 ft · Sky blue',u:'sheet',q:0,max:800},
+  ],
+  stockQ:''
+};
+const NEW = {id:'ORD-2611-043',dist:'Shree Traders, Rajkot',items:`${lines.filter(l=>l.c>0).length} items · ${conf} boxes`,val:conf*RATE,time:'10:24'};
+
+// ---------- helpers ----------
+const $ = s => document.querySelector(s);
+const chat = $('#chat');
+let clock = 18;
+const t = () => `10:${String(clock++).padStart(2,'0')}`;
+const sleep = ms => new Promise(r=>setTimeout(r, matchMedia('(prefers-reduced-motion: reduce)').matches ? Math.min(ms,150) : ms));
+function scroll(){ chat.scrollTop = chat.scrollHeight; }
+function addOut(html){ const d=document.createElement('div'); d.className='msg out'; d.innerHTML=html+`<span class="t">${t()} ✓✓</span>`; chat.appendChild(d); scroll(); }
+async function addIn(html, btns){
+  const ty=document.createElement('div'); ty.className='typing'; ty.innerHTML='<i></i><i></i><i></i>'; chat.appendChild(ty); scroll();
+  await sleep(850); ty.remove();
+  const d=document.createElement('div'); d.className='msg in'; d.innerHTML=html+`<span class="t">${t()}</span>`; chat.appendChild(d);
+  if(btns){ const w=document.createElement('div'); w.className='qwrap'; btns.forEach(b=>{const x=document.createElement('button'); x.className='qbtn'+(b.live?' live':''); x.textContent=b.label; x.onclick=b.on||(()=>toast('Demo: this option works in the real bot.')); w.appendChild(x);}); chat.appendChild(w); }
+  scroll();
+}
+function toast(m){ const el=$('#toast'); el.textContent=m; el.hidden=false; clearTimeout(toast.h); toast.h=setTimeout(()=>el.hidden=true,2600); }
+
+function photoHTML(){
+  const cols=[LIST.slice(0,17),LIST.slice(17,33),LIST.slice(33)];
+  const colHTML=cols.map((c,i)=>'<div>'+c.slice(0,8).map(([d,q])=>`${d} = ${q}`).join('<br>')+'<br>…'+(i===2?'<br><span class="p-total">Total 59 box</span>':'')+'</div>').join('');
+  return `<div class="photo"><div class="paper"><div class="p-head"><u>Shree Traders – Rajkot</u><span>27/11/26</span></div><div class="p-cols">${colHTML}</div></div><div class="cap">Order</div><span class="t">${t()} ✓✓</span></div>`;
+}
+function openCart(){
+  const rows=lines.map(l=>`<tr><td class="mono">${l.d}</td><td class="num">${l.q}</td><td class="num">${l.c}</td><td>${l.st==='ok'?'<span class="pill g">Available</span>':l.st==='lim'?'<span class="pill w">Only '+l.c+' left</span>':'<span class="pill b">Not found · '+l.sug+'?</span>'}</td></tr>`).join('');
+  $('#mBody').innerHTML=`<table><thead><tr><th>Design</th><th>Asked</th><th>In cart</th><th>Status</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><th>Total</th><th>${asked}</th><th>${conf}</th><th>${inr(conf*RATE)} + GST</th></tr></tfoot></table>`;
+  $('#overlay').hidden=false; $('#mClose').focus();
+}
+$('#mClose').onclick=()=>$('#overlay').hidden=true;
+$('#overlay').onclick=e=>{ if(e.target.id==='overlay') $('#overlay').hidden=true; };
+
+// ---------- steps ----------
+const STEPS = [
+ {key:'hi', cap:'A registered distributor says Hi. The bot already knows who they are. Unknown numbers are not served.',
+  run: async()=>{ addOut('Hi'); await addIn('Welcome back, <b>Shree Traders</b>.<br>What would you like to do?', [{label:'Place order'},{label:'Check stock'},{label:'My orders'},{label:'My dues'}]); }},
+ {key:'photo', cap:'They send a photo of their handwritten list, exactly how they order today. The bot reads every line, checks live stock and builds the cart.',
+  run: async()=>{ chat.insertAdjacentHTML('beforeend',photoHTML()); scroll(); await addIn('Reading your list…');
+   await addIn(`Read <b>${LIST.length} designs · ${asked} boxes</b><br><span class="match">✓ Matches your written total (59 box)</span>
+    <div class="sep"></div>
+    <div class="stat"><span class="dot g"></span>${lines.filter(l=>l.st==='ok').length} available in full</div>
+    <div class="stat"><span class="dot w"></span>2 limited stock</div>
+    <ul><li><span class="mono">4115</span> asked 4, only 2 left</li><li><span class="mono">1094</span> asked 3, only 2 left</li></ul>
+    <div class="stat"><span class="dot b"></span>1 not found</div>
+    <ul><li><span class="mono">2210</span> not in catalogue. Did you mean <span class="mono">2201</span>?</li></ul>
+    <div class="sep"></div>
+    Cart: <b>${conf} boxes</b> · ${inr(conf*RATE)} + GST <span style="color:var(--muted)">(your rate)</span>`,
+    [{label:'Confirm order',live:true,on:()=>{ if(STEPS[idx]&&STEPS[idx].key==='confirm') next(); }},{label:'View full cart',on:openCart},{label:'Edit items'}]); }},
+ {key:'confirm', cap:'One tap to confirm. The order lands in the panel for approval, with no typing by your staff.',
+  run: async()=>{ addOut('Confirm order'); await addIn(`Order <b>${NEW.id}</b> received.<br>Sent to Your Company for approval. You will get updates here.`);
+   S.newOrder=true; S.flash=NEW.id; setTab('orders'); toast('New order from Shree Traders, Rajkot'); }},
+ {key:'stock', cap:'Quick stock check by design number, with this distributor’s own rate. Exact quantities stay private.',
+  run: async()=>{ addOut('<span class="mono">5017/79</span>'); await addIn('<span class="mono">5017/79</span> · ASA sheet 8×4 ft · Terracotta<br><span class="stat" style="display:inline-flex"><span class="dot g"></span>Available</span><br>Your rate: <b>₹1,240 / sheet</b>', [{label:'Add to next order'},{label:'Check another design'}]); }},
+ {key:'approve', cap:'Your staff approves in the panel (try the Approve button on the right). The distributor is told instantly.',
+  run: async()=>{ setTab('orders'); await sleep(500); S.newStatus='Approved'; S.flash=NEW.id; render();
+   await addIn(`Order <b>${NEW.id}</b> approved ✓<br>Expected dispatch: <b>Sun, 29 Nov</b>.<br>Pending: 4115 × 2, 1094 × 1 (we will inform you when back in stock).`); }},
+ {key:'dispatch', cap:'On dispatch, vehicle number, LR and the invoice go to the distributor automatically.',
+  run: async()=>{ S.newStatus='Dispatched'; S.flash=NEW.id; render();
+   await addIn(`Order <b>${NEW.id}</b> dispatched.<br>Vehicle: <b>GJ-36-T-4821</b> · LR: 77812<div class="sep"></div><div class="doc"><div class="ic">PDF</div><div><b>INV-2611-043.pdf</b><br><span style="color:var(--muted);font-size:12px">Tax invoice · 2 pages</span></div></div>`); }},
+ {key:'remind', cap:'Automatic payment reminders. No calls and no manual follow-up.',
+  run: async()=>{ await addIn('Reminder: <b>₹48,200</b> is due on <b>5 Dec</b> (INV-2611-021).<br>Reply <b>DUES</b> any time to see your ledger.', [{label:'View my ledger'},{label:'Talk to staff'}]); }},
+];
+let idx=0, busy=false;
+function drawNarr(){
+  $('#dots').innerHTML=STEPS.map((_,i)=>`<i class="${i<idx?'on':''}"></i>`).join('');
+  $('#nextBtn').disabled = busy || idx>=STEPS.length; $('#playBtn').disabled = busy || idx>=STEPS.length;
+}
+async function next(){
+  if(busy||idx>=STEPS.length) return; busy=true; const s=STEPS[idx];
+  $('#stepno').textContent=`Step ${idx+1} of ${STEPS.length}`; $('#caption').textContent=s.cap; drawNarr();
+  await s.run(); idx++; busy=false;
+  if(idx>=STEPS.length){ $('#stepno').textContent='Done'; $('#caption').textContent='That is the full journey. Restart to play it again, or explore the panel tabs.'; }
+  else if(STEPS[idx].key==='approve'){ $('#caption').textContent += ' Next: approve it from the panel.'; }
+  drawNarr();
+}
+$('#nextBtn').onclick=next;
+$('#playBtn').onclick=async()=>{ while(idx<STEPS.length){ await next(); await sleep(1200);} };
+$('#resetBtn').onclick=()=>{ if(busy) return; idx=0; clock=18; chat.innerHTML='<div class="daychip">Today</div>'; S.newOrder=false; S.newStatus='Pending'; S.flash=null; $('#stepno').textContent='Ready'; $('#caption').textContent='This is how a distributor orders on WhatsApp. Press Next step to play it, one moment at a time.'; setTab('dash'); drawNarr(); };
+
+// ---------- panel rendering ----------
+function allOrders(){ const o=[...S.orders]; if(S.newOrder) o.unshift({...NEW,st:S.newStatus}); return o; }
+const stPill = s => ({Pending:'<span class="pill w">Waiting approval</span>',Held:'<span class="pill b">Held · credit</span>',Approved:'<span class="pill a">Approved</span>',Dispatched:'<span class="pill g">Dispatched</span>',Rejected:'<span class="pill n">Rejected</span>'})[s];
+function setTab(t){ S.tab=t; document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected', b.dataset.tab===t)); render(); }
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+
+function render(){
+  const o=allOrders();
+  const pending=o.filter(x=>x.st==='Pending').length + 2, held=o.filter(x=>x.st==='Held').length, disp=o.filter(x=>x.st==='Dispatched').length+8;
+  $('#ordBadge').textContent = pending - 2 + held;
+  const v=$('#view');
+  if(S.tab==='dash'){
+    const top=[['1001',142],['4139',118],['1057',97],['4115',84],['2004',61]];
+    v.innerHTML=`
+    <div class="kpis">
+      <div class="kpi"><div class="l">Orders today</div><div class="v">${14+o.length}</div></div>
+      <div class="kpi warn"><div class="l">Waiting approval</div><div class="v">${pending}</div></div>
+      <div class="kpi bad"><div class="l">Held for credit</div><div class="v">${held}</div></div>
+      <div class="kpi"><div class="l">Dispatched today</div><div class="v">${disp}</div></div>
+    </div>
+    <div class="two">
+      <div><h3>Needs attention</h3><div class="att">
+        <div class="att-row bad"><div><b>Patel Hardware, Jamnagar</b><small>Order held: dues ₹3.42L over ₹3.00L limit</small></div><button class="chip-btn" data-go="orders">Review</button></div>
+        <div class="att-row warn"><div><b>Low stock: 1094, 4115, 5017/12</b><small>Distributors see “limited stock” for these</small></div><button class="chip-btn" data-go="stock">Update</button></div>
+        <div class="att-row info"><div><b>Kutch Build Mart, Bhuj</b><small>No order in 47 days</small></div><button class="chip-btn" data-act="Reminder sent to Kutch Build Mart on WhatsApp">Send reminder</button></div>
+      </div></div>
+      <div><h3>Top designs this week <span class="note">(boxes)</span></h3><div class="bars">
+        ${top.map(([d,n])=>`<div class="bar"><span class="mono">${d}</span><div class="tr"><div class="fl" style="width:${n/142*100}%"></div></div><span class="n">${n}</span></div>`).join('')}
+      </div></div>
+    </div>`;
+  }
+  if(S.tab==='orders'){
+    v.innerHTML=`<div class="toolbar"><h3 style="margin:0">Order inbox</h3><span class="note">Orders from WhatsApp and orders placed by staff, in one place</span></div>
+    <div class="tbl-wrap"><table><thead><tr><th>Order</th><th>Distributor</th><th>Items</th><th>Value</th><th>Status</th><th>Action</th></tr></thead><tbody>
+    ${o.map(x=>`<tr class="${S.flash===x.id?'flash':''}"><td><span class="mono">${x.id}</span><small>${x.time} · WhatsApp</small></td><td>${x.dist}${x.note?`<small style="color:var(--bad)">${x.note}</small>`:''}</td><td>${x.items}</td><td class="num">${inr(x.val)}</td><td>${stPill(x.st)}</td><td><div class="acts">${actions(x)}</div></td></tr>`).join('')}
+    </tbody></table></div>
+    <p class="note" style="margin:0">Approve, edit quantities or reject. The distributor gets a WhatsApp update for every change.</p>`;
+    S.flash=null;
+  }
+  if(S.tab==='dist'){
+    v.innerHTML=`<div class="toolbar"><h3 style="margin:0">Distributors &amp; wholesalers</h3><button class="chip-btn go" data-act="Demo: add a distributor with name, number, price list and credit limit">Add distributor</button></div>
+    <div class="tbl-wrap"><table><thead><tr><th>Distributor</th><th>Price list</th><th>Credit used</th><th>Last order</th><th>Status</th><th>Action</th></tr></thead><tbody>
+    ${S.dists.map((d,i)=>{const pct=Math.min(d.due/d.lim,1.2); const col=d.due>d.lim?'var(--bad)':pct>.7?'var(--warn)':'var(--good)';
+      return `<tr><td><b>${d.n}</b><small>${d.c}</small></td><td>Tier ${d.tier}</td><td><div class="meter"><div class="tr"><div class="fl" style="width:${Math.min(pct,1)*100}%;background:${col}"></div></div><span class="num" style="font-size:12px">${inr(d.due)} / ${inr(d.lim)}</span></div></td><td>${d.last}</td><td>${d.on?'<span class="pill g">Active</span>':'<span class="pill n">Paused</span>'}</td><td><button class="chip-btn" data-dist="${i}">${d.on?'Pause':'Activate'}</button></td></tr>`}).join('')}
+    </tbody></table></div>
+    <p class="note" style="margin:0">Paused distributors get a polite message on WhatsApp and cannot place orders. Credit limits and order limits are set per distributor.</p>`;
+  }
+  if(S.tab==='stock'){
+    const q=S.stockQ.toLowerCase(); const rows=S.stock.filter(s=>!q||s.d.includes(q)||s.p.toLowerCase().includes(q));
+    v.innerHTML=`<div class="toolbar"><input id="stockSearch" type="search" placeholder="Search design no. or product" value="${S.stockQ}" aria-label="Search stock"><div class="acts"><button class="chip-btn go" data-act="Demo: upload your stock sheet (Excel) and all designs update at once">Upload Excel</button><span class="pill n">City Stock sync: Phase 2</span></div></div>
+    <div class="tbl-wrap"><table><thead><tr><th>Design</th><th>Product</th><th>Stock</th><th>Distributors see</th></tr></thead><tbody>
+    ${rows.map(s=>{const st=s.q===0?'<span class="pill b">Out of stock</span>':s.q<=20?'<span class="pill w">Limited</span>':'<span class="pill g">Available</span>';
+      return `<tr><td class="mono">${s.d}</td><td>${s.p}</td><td class="num">${s.q} ${s.u}${s.q===1?'':s.u==='box'?'es':'s'}</td><td>${st}</td></tr>`}).join('') || '<tr><td colspan="4" class="note">No design matches that search.</td></tr>'}
+    </tbody></table></div>`;
+    const inp=$('#stockSearch'); inp.oninput=e=>{S.stockQ=e.target.value; render(); const n=$('#stockSearch'); n.focus(); n.setSelectionRange(n.value.length,n.value.length);};
+  }
+  if(S.tab==='bc'){
+    v.innerHTML=`<h3 style="margin:0">Broadcast to distributors</h3>
+    <div class="two">
+      <div class="att">
+        <div class="att-row info"><div><b>New designs launched</b><small>Send photos and design numbers to all active distributors</small></div><button class="chip-btn" data-act="Demo: broadcast queued to 5 active distributors">Send</button></div>
+        <div class="att-row info"><div><b>Back in stock: 4115</b><small>Only to distributors with a pending quantity</small></div><button class="chip-btn" data-act="Demo: 1 distributor notified (Shree Traders)">Send</button></div>
+        <div class="att-row warn"><div><b>Monthly dues reminder</b><small>Every 1st of the month, automatically</small></div><span class="pill a">Scheduled</span></div>
+      </div>
+      <div class="note">Broadcasts use WhatsApp-approved message templates. Meta charges a small fee per message, billed at actuals.</div>
+    </div>`;
+  }
+  v.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>setTab(b.dataset.go));
+  v.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>toast(b.dataset.act));
+  v.querySelectorAll('[data-dist]').forEach(b=>b.onclick=()=>{const d=S.dists[+b.dataset.dist]; d.on=!d.on; toast(`${d.n} ${d.on?'activated':'paused'}`); render();});
+  v.querySelectorAll('[data-ord]').forEach(b=>b.onclick=()=>orderAct(b.dataset.ord,b.dataset.a));
+}
+function actions(x){
+  if(x.id===NEW.id && x.st==='Pending') return `<button class="chip-btn go" data-ord="${x.id}" data-a="approve">Approve</button><button class="chip-btn" data-ord="${x.id}" data-a="edit">Edit</button>`;
+  if(x.st==='Pending') return `<button class="chip-btn go" data-ord="${x.id}" data-a="approve">Approve</button><button class="chip-btn" data-ord="${x.id}" data-a="reject">Reject</button>`;
+  if(x.st==='Held') return `<button class="chip-btn" data-ord="${x.id}" data-a="approve">Approve anyway</button><button class="chip-btn" data-ord="${x.id}" data-a="ask">Ask for payment</button>`;
+  if(x.st==='Approved') return `<button class="chip-btn" data-ord="${x.id}" data-a="dispatch">Mark dispatched</button>`;
+  return '<span class="note">Invoice sent</span>';
+}
+function orderAct(id,a){
+  if(id===NEW.id){
+    if(a==='approve'){ if(STEPS[idx]&&STEPS[idx].key==='approve') next(); else toast('Play the chat up to this step first'); }
+    else toast('Demo: edit quantities before approving');
+    return;
+  }
+  const o=S.orders.find(x=>x.id===id);
+  if(a==='approve'){o.st='Approved'; o.note=null; toast(`${id} approved. Distributor notified on WhatsApp.`);}
+  else if(a==='reject'){o.st='Rejected'; toast(`${id} rejected. Distributor notified.`);}
+  else if(a==='dispatch'){o.st='Dispatched'; toast(`${id} dispatched. Invoice sent on WhatsApp.`);}
+  else if(a==='ask'){toast('Payment reminder with ledger sent to Patel Hardware');}
+  render();
+}
+render(); drawNarr();
+</script>
+
+</body></html>
